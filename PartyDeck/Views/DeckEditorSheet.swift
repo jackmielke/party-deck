@@ -1,0 +1,86 @@
+import SwiftUI
+
+/// Make or edit a deck: a name, an emoji, and one card per line. Cards are
+/// edited as plain text on purpose - pasting a list from anywhere just works,
+/// and a party is not the moment for a per-row UI.
+struct DeckEditorSheet: View {
+    var editing: Deck? = nil
+
+    @EnvironmentObject private var store: DeckStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var title = ""
+    @State private var emoji = "🎉"
+    @State private var text = ""
+    @FocusState private var focused: Bool
+
+    private var cards: [String] {
+        text.split(whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+    }
+    private var canSave: Bool { !title.trimmingCharacters(in: .whitespaces).isEmpty && cards.count >= 5 }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack(spacing: 12) {
+                        TextField("🎉", text: $emoji)
+                            .font(.system(size: 30))
+                            .multilineTextAlignment(.center)
+                            .frame(width: 64, height: 56)
+                            .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .onChange(of: emoji) { _, v in if v.count > 2 { emoji = String(v.prefix(2)) } }
+                        TextField("Deck name", text: $title)
+                            .font(.title3.weight(.bold))
+                            .padding(.horizontal, 16).frame(height: 56)
+                            .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    }
+
+                    Text("CARDS  ·  one per line  ·  \(cards.count) so far, 5 minimum")
+                        .font(.caption.weight(.bold)).foregroundStyle(Theme.muted)
+                    TextEditor(text: $text)
+                        .focused($focused)
+                        .scrollContentBackground(.hidden)
+                        .font(.body)
+                        .frame(minHeight: 260)
+                        .padding(12)
+                        .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .accessibilityIdentifier("deck.editor.cards")
+                }
+                .padding(20)
+            }
+            .background(Theme.stage.ignoresSafeArea())
+            .navigationTitle(editing == nil ? "New deck" : "Edit deck")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Save") { save() }.fontWeight(.bold).disabled(!canSave)
+                }
+            }
+            .onAppear {
+                if let editing {
+                    title = editing.title; emoji = editing.emoji; text = editing.cards.joined(separator: "\n")
+                } else {
+                    focused = false
+                }
+            }
+        }
+        .preferredColorScheme(.dark)
+    }
+
+    private func save() {
+        if var deck = editing {
+            deck.title = title.trimmingCharacters(in: .whitespaces)
+            deck.emoji = emoji
+            deck.cards = cards
+            store.update(deck)
+        } else {
+            store.add(Deck(title: title.trimmingCharacters(in: .whitespaces), emoji: emoji,
+                           blurb: "Made by you", cards: cards))
+        }
+        Haptics.success()
+        dismiss()
+    }
+}
