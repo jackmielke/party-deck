@@ -16,31 +16,36 @@ struct GenerateDeckSheet: View {
 
     var body: some View {
         NavigationStack {
+            ZStack {
+            PaintedSky(showGround: false)
             VStack(alignment: .leading, spacing: 18) {
-                Text("Describe the deck")
-                    .font(.title2.weight(.heavy)).foregroundStyle(Theme.ink)
+                Text("DESCRIBE THE DECK")
+                    .font(Theme.display(24)).foregroundStyle(Theme.cream)
+                    .shadow(color: Theme.inkDeep.opacity(0.5), radius: 0, x: 1.5, y: 1.5)
                 TextField("e.g. things only our house would understand", text: $prompt, axis: .vertical)
                     .focused($focused)
                     .lineLimit(2...4)
-                    .font(.title3)
+                    .font(Theme.body(19))
+                    .foregroundStyle(Theme.inkDeep)
                     .padding(16)
-                    .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .panel()
                     .accessibilityIdentifier("generate.prompt")
 
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(ideas, id: \.self) { idea in
                             Button(idea) { prompt = idea }
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(Theme.ink)
+                                .font(Theme.body(14, .semibold))
+                                .foregroundStyle(Theme.inkDeep)
                                 .padding(.horizontal, 12).padding(.vertical, 8)
-                                .background(Theme.card, in: Capsule())
+                                .background(Theme.cream.opacity(0.9), in: Capsule())
                         }
                     }
                 }
 
                 if let error {
-                    Text(error).font(.subheadline).foregroundStyle(Theme.hot)
+                    Text(error).font(Theme.body(15, .semibold)).foregroundStyle(Theme.cream)
+                        .padding(12).background(Theme.hot, in: RoundedRectangle(cornerRadius: 12))
                 }
 
                 Spacer()
@@ -49,19 +54,19 @@ struct GenerateDeckSheet: View {
                     Task { await generate() }
                 } label: {
                     HStack {
-                        if working { ProgressView().tint(Theme.stage) } else { Image(systemName: "sparkles") }
+                        if working { ProgressView().tint(Theme.cream) } else { Image(systemName: "sparkles") }
                         Text(working ? "Writing your deck…" : "Make the deck")
                     }
                 }
-                .buttonStyle(StageButtonStyle(tint: Theme.sun))
-                .foregroundStyle(Theme.stage)
+                .buttonStyle(StageButtonStyle(tint: Theme.ink, ink: Theme.cream))
                 .disabled(working || prompt.trimmingCharacters(in: .whitespaces).count < 3)
                 .accessibilityIdentifier("generate.go")
             }
             .padding(20)
-            .background(Theme.stage.ignoresSafeArea())
+            }
             .navigationTitle("AI deck")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar { ToolbarItem(placement: .topBarLeading) { Button("Cancel") { dismiss() } } }
             .onAppear { focused = true }
         }

@@ -22,37 +22,43 @@ struct DeckEditorSheet: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    HStack(spacing: 12) {
-                        TextField("🎉", text: $emoji)
-                            .font(.system(size: 30))
-                            .multilineTextAlignment(.center)
-                            .frame(width: 64, height: 56)
-                            .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                            .onChange(of: emoji) { _, v in if v.count > 2 { emoji = String(v.prefix(2)) } }
-                        TextField("Deck name", text: $title)
-                            .font(.title3.weight(.bold))
-                            .padding(.horizontal, 16).frame(height: 56)
-                            .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    }
+            ZStack {
+                PaintedSky(showGround: false)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        HStack(spacing: 12) {
+                            TextField("🎉", text: $emoji)
+                                .font(.system(size: 30))
+                                .multilineTextAlignment(.center)
+                                .frame(width: 64, height: 56)
+                                .panel()
+                                .onChange(of: emoji) { _, v in if v.count > 2 { emoji = String(v.prefix(2)) } }
+                            TextField("Deck name", text: $title)
+                                .font(Theme.display(22))
+                                .foregroundStyle(Theme.inkDeep)
+                                .padding(.horizontal, 16).frame(height: 56)
+                                .panel()
+                        }
 
-                    Text("CARDS  ·  one per line  ·  \(cards.count) so far, 5 minimum")
-                        .font(.caption.weight(.bold)).foregroundStyle(Theme.muted)
-                    TextEditor(text: $text)
-                        .focused($focused)
-                        .scrollContentBackground(.hidden)
-                        .font(.body)
-                        .frame(minHeight: 260)
-                        .padding(12)
-                        .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .accessibilityIdentifier("deck.editor.cards")
+                        Text("CARDS  ·  one per line  ·  \(cards.count) so far, 5 minimum")
+                            .font(Theme.body(13, .bold)).foregroundStyle(Theme.cream)
+                            .shadow(color: Theme.inkDeep.opacity(0.5), radius: 0, x: 1, y: 1)
+                        TextEditor(text: $text)
+                            .focused($focused)
+                            .scrollContentBackground(.hidden)
+                            .font(Theme.body(17))
+                            .foregroundStyle(Theme.inkDeep)
+                            .frame(minHeight: 260)
+                            .padding(12)
+                            .panel()
+                            .accessibilityIdentifier("deck.editor.cards")
+                    }
+                    .padding(20)
                 }
-                .padding(20)
             }
-            .background(Theme.stage.ignoresSafeArea())
             .navigationTitle(editing == nil ? "New deck" : "Edit deck")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .topBarTrailing) {

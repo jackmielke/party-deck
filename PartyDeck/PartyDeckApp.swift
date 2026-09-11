@@ -8,7 +8,7 @@ struct PartyDeckApp: App {
         WindowGroup {
             HomeView()
                 .environmentObject(store)
-                .tint(Theme.sun)
+                .tint(Theme.ink)
         }
     }
 }
