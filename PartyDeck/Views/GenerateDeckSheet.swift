@@ -22,7 +22,7 @@ struct GenerateDeckSheet: View {
                 Text("DESCRIBE THE DECK")
                     .font(Theme.display(24)).foregroundStyle(Theme.cream)
                     .shadow(color: Theme.inkDeep.opacity(0.5), radius: 0, x: 1.5, y: 1.5)
-                TextField("e.g. things only our house would understand", text: $prompt, axis: .vertical)
+                TextField(text: $prompt, prompt: Text("e.g. things only our house would understand").foregroundStyle(Theme.inkDeep.opacity(0.45)), axis: .vertical) { EmptyView() }
                     .focused($focused)
                     .lineLimit(2...4)
                     .font(Theme.body(19))
@@ -67,7 +67,7 @@ struct GenerateDeckSheet: View {
             .navigationTitle("AI deck")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.hidden, for: .navigationBar)
-            .toolbar { ToolbarItem(placement: .topBarLeading) { Button("Cancel") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .topBarLeading) { Button("Cancel") { dismiss() }.foregroundStyle(Theme.cream) } }
             .onAppear { focused = true }
         }
         .preferredColorScheme(.dark)

@@ -33,7 +33,7 @@ struct DeckEditorSheet: View {
                                 .frame(width: 64, height: 56)
                                 .panel()
                                 .onChange(of: emoji) { _, v in if v.count > 2 { emoji = String(v.prefix(2)) } }
-                            TextField("Deck name", text: $title)
+                            TextField(text: $title, prompt: Text("Deck name").foregroundStyle(Theme.inkDeep.opacity(0.45))) { EmptyView() }
                                 .font(Theme.display(22))
                                 .foregroundStyle(Theme.inkDeep)
                                 .padding(.horizontal, 16).frame(height: 56)
@@ -60,9 +60,9 @@ struct DeckEditorSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .topBarLeading) { Button("Cancel") { dismiss() }.foregroundStyle(Theme.cream) }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Save") { save() }.fontWeight(.bold).disabled(!canSave)
+                    Button("Save") { save() }.fontWeight(.bold).foregroundStyle(Theme.cream).disabled(!canSave)
                 }
             }
             .onAppear {
